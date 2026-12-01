@@ -46,16 +46,8 @@ export default function PickupRecovery({
     const invalidate = () => {
       epoch.current++;
     };
-    const hide = () => {
-      if (document.hidden) {
-        invalidate();
-        onExit();
-      }
-    };
-    document.addEventListener('visibilitychange', hide);
     return () => {
       invalidate();
-      document.removeEventListener('visibilitychange', hide);
     };
   }, [onExit]);
   useEffect(() => {

@@ -36,21 +36,6 @@ export default function QualityReplacementPickup({
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const arm = () => {
-      clearTimeout(timer);
-      timer = setTimeout(onHome, 5 * 60_000);
-    };
-    arm();
-    window.addEventListener('pointerdown', arm);
-    window.addEventListener('keydown', arm);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('pointerdown', arm);
-      window.removeEventListener('keydown', arm);
-    };
-  }, [onHome]);
   const replacement = detail?.replacement;
   const collected = replacement?.state === 'COLLECTED' && detail?.status === 'RESOLVED_FIXED';
   const ready =

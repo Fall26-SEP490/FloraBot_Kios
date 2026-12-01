@@ -1,3 +1,4 @@
+import { useVisibleIdleTimeout } from './useVisibleIdleTimeout';
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
@@ -290,13 +291,6 @@ function Shopping({
   const [pickupOpen, setPickupOpen] = useState(false);
   const [points, setPoints] = useState<number | null>(0);
   const [ecard, setEcard] = useState('');
-  useEffect(() => {
-    const hide = () => {
-      if (document.hidden) setEcard('');
-    };
-    document.addEventListener('visibilitychange', hide);
-    return () => document.removeEventListener('visibilitychange', hide);
-  }, []);
   const privacyNotice = React.useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (notice) privacyNotice.current?.focus();
@@ -315,32 +309,17 @@ function Shopping({
     }
   }
   const idleEnd = React.useRef<() => void>(() => {});
+  useVisibleIdleTimeout(() => idleEnd.current(), true, setIdleSoon);
   useEffect(() => {
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
-    let lastAction = Date.now();
-    const touch = () => {
-      lastAction = Date.now();
-    };
-    const timer = window.setInterval(() => {
-      setNow(Date.now());
-      setIdleSoon(Date.now() - lastAction >= 240000);
-      if (Date.now() - lastAction >= 300000) idleEnd.current();
-    }, 1000);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
-    window.addEventListener('pointerdown', touch);
-    window.addEventListener('keydown', touch);
-    window.addEventListener('wheel', touch, { passive: true });
-    window.addEventListener('touchmove', touch, { passive: true });
     return () => {
       clearInterval(timer);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
-      window.removeEventListener('pointerdown', touch);
-      window.removeEventListener('keydown', touch);
-      window.removeEventListener('wheel', touch);
-      window.removeEventListener('touchmove', touch);
     };
   }, [onReset]);
   const catalog = useQuery({
@@ -1113,21 +1092,7 @@ function App() {
     },
     [reset],
   );
-  useEffect(() => {
-    if (screen === 'home' || (screen === 'shop' && !previewOpen)) return;
-    let timer: number;
-    const restart = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(reset, 5 * 60 * 1000);
-    };
-    const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const;
-    restart();
-    events.forEach((event) => window.addEventListener(event, restart, { passive: true }));
-    return () => {
-      window.clearTimeout(timer);
-      events.forEach((event) => window.removeEventListener(event, restart));
-    };
-  }, [screen, previewOpen, reset]);
+  useVisibleIdleTimeout(reset, screen !== 'home' && (screen !== 'shop' || previewOpen));
 
   const support = new URLSearchParams(window.location.search);
   if (support.get('support') === 'device' && /^[0-9a-f-]{36}$/i.test(support.get('kiosk') || ''))

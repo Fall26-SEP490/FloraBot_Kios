@@ -81,24 +81,25 @@ for (const width of [390, 1024])
     await expect(note).toHaveValue('');
   });
 
-test('Hidden tab clears unsent gift note; known rejection preserves it for correction', async ({
-  page,
-}) => {
-  await page.route('**/flows/kiosk_checkout', (route) =>
-    route.fulfill({ status: 409, json: { detail: 'Giỏ hoa cần được kiểm tra lại.' } }),
-  );
+test('Hidden tab keeps the basket after a known checkout rejection', async ({ page }) => {
+  let posts = 0;
+  await page.route('**/flows/kiosk_checkout', (route) => {
+    posts++;
+    return route.fulfill({ status: 409, json: { detail: 'Giỏ hoa cần được kiểm tra lại.' } });
+  });
   await page.goto('/');
   await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
   await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: /^Mở giỏ hoa/ }).click();
-  const note = page.getByLabel('Lời nhắn tặng hoa (không bắt buộc)');
-  await note.fill('Một lời nhắn riêng');
+  await page.getByRole('button', { name: /^Thanh toán,/ }).click();
   await page.getByRole('button', { name: 'Giữ hoa và thanh toán' }).click();
   await expect(page.getByRole('alert')).toContainText('Giỏ hoa cần được kiểm tra lại.');
-  await expect(note).toHaveValue('Một lời nhắn riêng');
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(note).toHaveValue('');
+  await expect(page.getByRole('dialog')).toContainText('Bó cúc');
+  await expect(page.getByRole('button', { name: 'Giữ hoa và thanh toán' })).toBeVisible();
+  expect(posts).toBe(1);
 });

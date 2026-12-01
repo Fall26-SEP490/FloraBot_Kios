@@ -165,7 +165,7 @@ test('Points failure, expired session and lost checkout response', async ({ page
   await expect(page.getByRole('button', { name: 'Xem điểm có thể dùng' })).toHaveCount(0);
 });
 
-test('Hiding the kiosk invalidates a late points response', async ({ page }) => {
+test('Switching tabs keeps the pending points response', async ({ page }) => {
   let release: (() => void) | undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -182,8 +182,6 @@ test('Hiding the kiosk invalidates a late points response', async ({ page }) => 
     document.dispatchEvent(new Event('visibilitychange'));
   });
   release?.();
-  await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
-  await expect(page.locator('.customer-login')).toBeVisible();
-  await expect(page.locator('.point-redemption')).toHaveCount(0);
-  await expect(page.getByText('Bạn có 12.345 điểm. Mỗi điểm giảm 1 đồng.')).toHaveCount(0);
+  await expect(page.locator('.point-redemption')).toBeVisible();
+  await expect(page.getByText('Bạn có 12.345 điểm. Mỗi điểm giảm 1 đồng.')).toBeVisible();
 });

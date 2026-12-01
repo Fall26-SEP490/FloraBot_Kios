@@ -55,13 +55,8 @@ export default function CustomerAccount({
     function invalidate() {
       epoch.current++;
     }
-    function hide() {
-      if (document.hidden) onExit();
-    }
-    document.addEventListener('visibilitychange', hide);
     return () => {
       invalidate();
-      document.removeEventListener('visibilitychange', hide);
     };
   }, [onExit]);
   async function load(page: number) {

@@ -172,7 +172,7 @@ test('Offline blocks account requests and an expired read session returns to gue
   expect(reads).toBe(2);
 });
 
-test('Late history cannot appear after tab hiding ends the session', async ({ page }) => {
+test('Switching tabs keeps the account and its pending history read', async ({ page }) => {
   let release!: () => void;
   let started = false;
   const held = new Promise<void>((resolve) => {
@@ -194,7 +194,6 @@ test('Late history cannot appear after tab hiding ends the session', async ({ pa
   release();
   await (await response).finished();
   await page.evaluate(() => new Promise(requestAnimationFrame));
-  await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
-  await expect(page.locator('.customer-login')).toBeVisible();
-  await expect(page.getByText('Đơn FB-PRIVATE-1')).toHaveCount(0);
+  await expect(page.locator('.customer-account')).toBeVisible();
+  await expect(page.getByText('Đơn FB-PRIVATE-1')).toBeVisible();
 });

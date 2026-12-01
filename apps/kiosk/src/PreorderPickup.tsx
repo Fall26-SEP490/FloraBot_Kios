@@ -28,36 +28,15 @@ export default function PreorderPickup({ device, onHome }: { device: Device; onH
   }, [stage]);
   useEffect(() => {
     const connection = () => setOnline(navigator.onLine);
-    const hide = () => {
-      if (document.hidden) onHome();
-    };
-    let last = Date.now();
-    const touch = () => {
-      last = Date.now();
-    };
-    const timer = setInterval(() => {
-      if (Date.now() - last >= 300000) onHome();
-    }, 1000);
     window.addEventListener('online', connection);
     window.addEventListener('offline', connection);
-    window.addEventListener('pointerdown', touch);
-    window.addEventListener('keydown', touch);
-    window.addEventListener('wheel', touch, { passive: true });
-    window.addEventListener('touchmove', touch, { passive: true });
-    document.addEventListener('visibilitychange', hide);
     const invalidate = () => {
       epoch.current++;
     };
     return () => {
       invalidate();
-      clearInterval(timer);
       window.removeEventListener('online', connection);
       window.removeEventListener('offline', connection);
-      window.removeEventListener('pointerdown', touch);
-      window.removeEventListener('keydown', touch);
-      window.removeEventListener('wheel', touch);
-      window.removeEventListener('touchmove', touch);
-      document.removeEventListener('visibilitychange', hide);
     };
   }, [onHome]);
 

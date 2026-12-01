@@ -125,7 +125,7 @@ test('Null result rejects code, conflict permits correction, lost response never
   expect(posts).toBe(3);
 });
 
-test('Offline and hidden-tab recovery do not send or resurrect a request', async ({
+test('Switching tabs keeps an in-flight pickup and never sends a duplicate request', async ({
   page,
   context,
 }) => {
@@ -152,9 +152,13 @@ test('Offline and hidden-tab recovery do not send or resurrect a request', async
     document.dispatchEvent(new Event('visibilitychange'));
   });
   release?.();
-  await expect(page.locator('.pickup-recovery')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true })).toBeVisible();
-  await expect(page.getByText('Đã tiếp nhận yêu cầu mở ô', { exact: false })).toHaveCount(0);
+  await expect(page.locator('.pickup-recovery')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Đã tiếp nhận yêu cầu mở ô');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.getByRole('status')).toContainText('Đã tiếp nhận yêu cầu mở ô');
   expect(posts).toBe(1);
 });
 
