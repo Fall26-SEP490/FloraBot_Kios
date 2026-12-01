@@ -53,7 +53,7 @@ for (const width of [390, 1024])
     await page.getByRole('button', { name: 'Yêu cầu mở ô nhận hoa' }).click();
     await expect(page.getByRole('status')).toContainText('Đã tiếp nhận yêu cầu mở ô');
     await expect(page.getByRole('status')).toBeFocused();
-    await expect(page.getByRole('status')).toContainText('chưa xác nhận bạn đã nhận hoa');
+    await expect(page.getByRole('status')).toContainText('Hãy quan sát tủ và nhận hoa khi cửa mở.');
     expect(posts).toBe(1);
     await expect(page.getByRole('button', { name: 'Yêu cầu mở ô nhận hoa' })).toHaveCount(0);
     expect(
@@ -156,4 +156,53 @@ test('Offline and hidden-tab recovery do not send or resurrect a request', async
   await expect(page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true })).toBeVisible();
   await expect(page.getByText('Đã tiếp nhận yêu cầu mở ô', { exact: false })).toHaveCount(0);
   expect(posts).toBe(1);
+});
+
+test('Generic pickup rejection keeps receipt and gives support guidance without automatic retry', async ({
+  page,
+}) => {
+  let posts = 0;
+  await page.route('**/flows/request_pickup', (route) => {
+    posts++;
+    return route.fulfill({ status: 400, json: { detail: 'Dữ liệu không hợp lệ hoặc bị trùng.' } });
+  });
+  await page.clock.install();
+  await open(page);
+  await review(page);
+  await page.getByRole('button', { name: 'Yêu cầu mở ô nhận hoa' }).click();
+  await expect(page.getByRole('alert')).toContainText('liên hệ shop để kiểm tra lệnh mở cửa');
+  await expect(page.getByLabel('ID biên nhận', { exact: true })).toHaveValue(order);
+  await expect(page.getByLabel('Mã biên nhận (8 ký tự)')).toHaveValue('ABCD2345');
+  await page.clock.fastForward(30000);
+  expect(posts).toBe(1);
+});
+
+test('A new pickup request after command expiry is explicit and keeps the receipt only in memory', async ({
+  page,
+}) => {
+  let posts = 0;
+  const next = '50000000-0000-0000-0000-000000000100';
+  await page.route('**/flows/request_pickup', (route) => {
+    posts++;
+    expect(route.request().postDataJSON()).toEqual({ p_order: order, p_tracking: 'ABCD2345' });
+    return route.fulfill({ json: { result: posts === 1 ? command : next } });
+  });
+  await page.clock.install();
+  await open(page);
+  await review(page);
+  await page.getByRole('button', { name: 'Yêu cầu mở ô nhận hoa', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Đã tiếp nhận yêu cầu mở ô');
+  const renew = page.getByRole('button', { name: 'Vẫn chưa nhận được hoa? Yêu cầu mở lại ô' });
+  await page.clock.fastForward(59000);
+  await expect(renew).toHaveCount(0);
+  await page.clock.fastForward(1000);
+  await expect(renew).toBeVisible();
+  expect(posts).toBe(1);
+  await renew.click();
+  await expect(page.getByRole('status')).toContainText('Đã tiếp nhận yêu cầu mở ô');
+  expect(posts).toBe(2);
+  await expect(renew).toHaveCount(0);
+  expect(
+    await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })),
+  ).not.toContain('ABCD2345');
 });

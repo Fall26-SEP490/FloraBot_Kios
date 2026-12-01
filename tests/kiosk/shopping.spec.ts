@@ -121,6 +121,20 @@ for (const width of [390, 1024])
     if (width === 390) {
       const commandId = '60000000-0000-0000-0000-000000000001';
       let attempts = 0;
+      let retries = 0;
+      await page.route(
+        `**/pickup/orders/${orderId}/commands/${commandId}/retry-unlock`,
+        (route) => {
+          retries++;
+          return route.fulfill({
+            json: {
+              requestId: route.request().postDataJSON().requestId,
+              commandId,
+              state: 'PENDING',
+            },
+          });
+        },
+      );
       await page.route('**/flows/request_pickup', (route) => {
         attempts++;
         expect(route.request().postDataJSON()).toEqual({
@@ -138,11 +152,13 @@ for (const width of [390, 1024])
       await expect(page.getByText(/^Đã tiếp nhận yêu cầu mở ô/)).toBeVisible();
       expect(attempts).toBe(1);
       await expect(page.getByText('Quét QR để lưu biên nhận')).toBeVisible();
-      await expect(reopen).toHaveCount(0);
+      await expect(reopen).toBeVisible();
       await page.clock.runFor(25000);
       await reopen.click();
       await expect(page.getByText(/^Đã tiếp nhận yêu cầu mở ô/)).toBeVisible();
-      expect(attempts).toBe(2);
+      expect(attempts).toBe(1);
+      expect(retries).toBe(1);
+      await expect(reopen).toHaveCount(0);
     }
     orderStatus = 'COMPLETED';
     await expect(page.getByText('Đã nhận hoa', { exact: true })).toBeVisible({ timeout: 7000 });

@@ -62,12 +62,13 @@ export default function PickupRecovery({
     if (stage === 'review') review.current?.focus();
     if (stage === 'accepted' || stage === 'uncertain') outcome.current?.focus();
   }, [stage]);
-  const receiptId = receipt?.id;
   useEffect(() => {
-    if (!receiptId || (stage !== 'accepted' && stage !== 'uncertain')) return;
-    const timer = window.setTimeout(() => setCanRequestAgain(true), 25000);
+    if (stage !== 'accepted' || !retryCommand) return;
+    // One signed command lasts at most 60 seconds. BE rechecks the actual
+    // expiry, pending evidence and the original pickup deadline on every click.
+    const timer = window.setTimeout(() => setCanRequestAgain(true), 60000);
     return () => window.clearTimeout(timer);
-  }, [receiptId, stage]);
+  }, [stage, retryCommand]);
   function check() {
     const id = order.trim();
     const token = tracking.trim().toUpperCase();
@@ -90,13 +91,15 @@ export default function PickupRecovery({
     setStage('review');
   }
   async function send() {
-    const orderId = receipt?.id ?? order;
-    const trackingToken = receipt?.trackingToken ?? tracking;
+    const orderId = receipt?.id ?? retryCommand?.orderId ?? order;
+    const trackingToken = receipt?.trackingToken ?? retryCommand?.trackingToken ?? tracking;
     if (sending.current || !online) return;
     sending.current = true;
     const attempt = ++epoch.current;
-    setStage('sending');
+    setOrder(orderId);
+    setTracking(trackingToken);
     setCanRequestAgain(false);
+    setStage('sending');
     setRetryCommand(undefined);
     setError('');
     try {
@@ -128,7 +131,9 @@ export default function PickupRecovery({
         setError(
           cause.message.includes('(DISPENSE_FAILED)')
             ? 'Tủ chưa mở được ô. Hãy lưu biên nhận và liên hệ shop để được hỗ trợ.'
-            : cause.message,
+            : cause.status === 400 && cause.message === 'Dữ liệu không hợp lệ hoặc bị trùng.'
+              ? 'Chưa thể mở lại ô nhận hoa. Giữ biên nhận và liên hệ shop để kiểm tra lệnh mở cửa.'
+              : cause.message,
         );
         requestAnimationFrame(() => document.getElementById('pickup-order')?.focus());
       } else {
@@ -254,7 +259,7 @@ export default function PickupRecovery({
           <p ref={outcome} tabIndex={-1} role="status">
             Đã tiếp nhận yêu cầu mở ô. Hãy quan sát tủ và nhận hoa khi cửa mở.
           </p>
-          {retryCommand && !receipt && (
+          {retryCommand && (
             <PickupUnlockRetry
               device={device}
               online={online}
@@ -270,9 +275,9 @@ export default function PickupRecovery({
           tự gửi lại lệnh mở cửa.
         </p>
       )}
-      {receipt && canRequestAgain && (stage === 'accepted' || stage === 'uncertain') && (
+      {stage === 'accepted' && canRequestAgain && (
         <Button type="button" variant="outline" disabled={!online} onClick={() => void send()}>
-          Cửa vẫn đóng? Thử mở lại
+          Vẫn chưa nhận được hoa? Yêu cầu mở lại ô
         </Button>
       )}
       {onBack && (

@@ -4,6 +4,7 @@ test('Paid receipt retries in place without entering receipt codes', async ({ pa
   const id = '30000000-0000-0000-0000-000000000099';
   let status = 'DISPENSING';
   let requests = 0;
+  let retries = 0;
   await page.addInitScript(() =>
     sessionStorage.setItem(
       'florabot-device',
@@ -36,6 +37,13 @@ test('Paid receipt retries in place without entering receipt codes', async ({ pa
     requests++;
     return route.fulfill({ json: { result: id } });
   });
+  await page.route(`**/pickup/orders/${id}/commands/${id}/retry-unlock`, (route) => {
+    retries++;
+    const body = route.request().postDataJSON();
+    expect(body.trackingToken).toBe('ABCD2345');
+    expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/i);
+    return route.fulfill({ json: { requestId: body.requestId, commandId: id, state: 'PENDING' } });
+  });
   await page.clock.install();
   await page.goto('/');
   await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
@@ -47,11 +55,16 @@ test('Paid receipt retries in place without entering receipt codes', async ({ pa
   await expect(page.getByText(/^Đã tiếp nhận yêu cầu mở ô/)).toBeVisible();
   expect(requests).toBe(1);
   await expect(page.getByText('Quét QR để lưu biên nhận')).toBeVisible();
-  await expect(retry).toHaveCount(0);
+  await expect(retry).toBeVisible();
   await page.clock.fastForward(25000);
+  expect(requests).toBe(1);
+  expect(retries).toBe(0);
   await retry.click();
   await expect(page.getByText(/^Đã tiếp nhận yêu cầu mở ô/)).toBeVisible();
-  expect(requests).toBe(2);
+  expect(requests).toBe(1);
+  expect(retries).toBe(1);
+  await expect(page.getByText('Đã tiếp nhận yêu cầu thử mở lại.', { exact: false })).toBeVisible();
+  await expect(retry).toHaveCount(0);
   status = 'COMPLETED';
   await page.clock.runFor(3200);
   await expect(page.getByText('Đã nhận hoa', { exact: true })).toBeVisible();
