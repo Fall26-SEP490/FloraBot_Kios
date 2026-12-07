@@ -1027,8 +1027,8 @@ function Shopping({
                         />
                         <p>
                           {tr(
-                            'Nếu tủ đã về trang chủ, mở biên nhận đã lưu. Chọn Nhận lại hoa tại tủ rồi nhập ID biên nhận và mã biên nhận.',
-                            'If the kiosk returns home, open your saved receipt. Select Collect flowers again and enter the receipt ID and receipt code.',
+                            'Quét QR để mở thẳng biên nhận trên điện thoại. Khi đang ở trước tủ, chọn “Mở cửa lại” nếu cần; không phải nhập lại mã.',
+                            'Scan the QR to open this receipt directly on your phone. When you are at the locker, select “Open door again” if needed; no code entry is required.',
                           )}
                         </p>
                       </div>
