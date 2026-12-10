@@ -688,16 +688,9 @@ function Shopping({
                           </span>
                           <span className="flower-item-details">
                             <strong>{item.name}</strong>
-                            <span className="shop">
-                              {item.shopName} · Ô {item.slotCode}
-                            </span>
                             {!item.imageUrl && (
                               <span className="illustration-caption">
-                                {tr(
-                                  'Hình ảnh minh họa · Hoa thực tế tại ô',
-                                  'Illustrative image · Actual flowers in locker',
-                                )}{' '}
-                                {item.slotCode}
+                                {tr('Hình ảnh minh họa', 'Illustrative image')}
                               </span>
                             )}
                           </span>
