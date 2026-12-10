@@ -69,6 +69,11 @@ for (const width of [390, 1024])
     await page.goto('/');
     await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Hoa đang đợi bạn' })).toBeVisible();
+    const flowerCard = page.locator('.flowers li').filter({ hasText: 'Bó hồng dịu dàng' });
+    await expect(flowerCard.getByText('Ô A01', { exact: true })).toBeVisible();
+    await expect(flowerCard.locator('.fb-slot-label')).toHaveCSS('font-weight', '700');
+    await expect(flowerCard).not.toContainText('Tiệm Hoa Nhỏ');
+    await expect(flowerCard.locator('.flower-item-details')).not.toContainText('A01');
     await page.screenshot({
       path: `.impeccable/review/kiosk-catalog-${width}.png`,
       fullPage: true,

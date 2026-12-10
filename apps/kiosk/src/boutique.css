@@ -155,7 +155,10 @@ body {
 }
 .fb-hero h1 {
   margin: 0 0 18px;
-  font: 400 clamp(38px, 4vw, 54px)/1.15 'Lora', Georgia, serif;
+  font:
+    400 clamp(38px, 4vw, 54px)/1.15 'Lora',
+    Georgia,
+    serif;
   letter-spacing: -2px;
   color: var(--color-ink);
 }
@@ -316,7 +319,10 @@ body {
 }
 .fb-section-heading h2 {
   margin: 0;
-  font: 400 30px/1.2 'Lora', Georgia, serif;
+  font:
+    400 30px/1.2 'Lora',
+    Georgia,
+    serif;
   letter-spacing: -0.8px;
 }
 .fb-section-heading > span {
@@ -403,11 +409,16 @@ body {
   position: absolute;
   top: 14px;
   left: 14px;
-  padding: 5px 10px;
-  background: #fffefaf2;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 7px 12px;
+  background: #174b35;
+  color: #fffefa;
+  border: 1px solid #fffefa;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px #0003;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 .fb-product-selected {
   position: absolute;
@@ -435,10 +446,6 @@ body {
   display: block;
   font-size: 16px;
   line-height: 1.5;
-}
-.fb-app .flower-item-details .shop {
-  font-size: 12px;
-  margin: 5px 0;
 }
 .fb-app .illustration-caption {
   font-size: 11px;
@@ -571,7 +578,10 @@ body {
 }
 .fb-checkout h1,
 .fb-task-main h1 {
-  font: 400 clamp(30px, 4vw, 44px)/1.2 'Lora', Georgia, serif;
+  font:
+    400 clamp(30px, 4vw, 44px)/1.2 'Lora',
+    Georgia,
+    serif;
   letter-spacing: -1px;
 }
 .fb-checkout h2 {
@@ -657,7 +667,10 @@ body {
     serif;
 }
 .fb-setup .setup-hero-title {
-  font: 400 clamp(32px, 3.2vw, 46px)/1.2 'Lora', Georgia, serif;
+  font:
+    400 clamp(32px, 3.2vw, 46px)/1.2 'Lora',
+    Georgia,
+    serif;
   letter-spacing: -1px;
   margin: 0 0 13px;
 }
@@ -686,7 +699,10 @@ body {
   margin-bottom: 24px;
 }
 .fb-setup .setup-form-col h1 {
-  font: 400 32px/1.2 'Lora', Georgia, serif;
+  font:
+    400 32px/1.2 'Lora',
+    Georgia,
+    serif;
   letter-spacing: -1px;
   margin: 0 0 10px;
 }
@@ -810,7 +826,10 @@ body {
   margin-bottom: 10px;
 }
 .preview-simulator .preview-compact-title {
-  font: 400 29px/1.2 'Lora', Georgia, serif;
+  font:
+    400 29px/1.2 'Lora',
+    Georgia,
+    serif;
   margin: 4px 0;
   letter-spacing: -0.6px;
 }
@@ -932,7 +951,10 @@ body {
   box-shadow: none;
 }
 .preview-simulator .task-screen-header h1 {
-  font: 400 36px/1.2 'Lora', Georgia, serif;
+  font:
+    400 36px/1.2 'Lora',
+    Georgia,
+    serif;
   letter-spacing: -0.8px;
 }
 
@@ -1125,8 +1147,8 @@ body {
   .fb-slot-label {
     top: 9px;
     left: 9px;
-    font-size: 11px;
-    padding: 4px 7px;
+    font-size: 14px;
+    padding: 6px 9px;
   }
   .fb-app .flowers input,
   .fb-product-selected {
@@ -1243,7 +1265,10 @@ body {
 }
 .shop-catalog-heading h1 {
   margin: 0;
-  font: 400 clamp(2rem, 4vw, 3.4rem) / 1.1 'Lora', Georgia, serif;
+  font:
+    400 clamp(2rem, 4vw, 3.4rem) / 1.1 'Lora',
+    Georgia,
+    serif;
   letter-spacing: -0.025em;
   color: var(--color-ink);
 }
@@ -1297,7 +1322,10 @@ body {
 }
 .shop-help h2 {
   margin: 0 0 10px;
-  font: 400 1.45rem / 1.25 'Lora', Georgia, serif;
+  font:
+    400 1.45rem / 1.25 'Lora',
+    Georgia,
+    serif;
 }
 .shop-help .fb-context {
   margin-bottom: 14px;
@@ -1344,7 +1372,10 @@ body:has(.gift-advisor[open]) {
 }
 .gift-advisor-heading h2 {
   margin: 0;
-  font: 400 1.4rem / 1.25 'Lora', Georgia, serif;
+  font:
+    400 1.4rem / 1.25 'Lora',
+    Georgia,
+    serif;
 }
 .gift-advisor #gift-result-title {
   scroll-margin-top: 85px;
@@ -1357,7 +1388,10 @@ body:has(.gift-advisor[open]) {
   gap: 10px;
 }
 .preview-simulator .virtual-cabinet h2 {
-  font: 400 23px/1.3 'Lora', Georgia, serif;
+  font:
+    400 23px/1.3 'Lora',
+    Georgia,
+    serif;
 }
 .preview-simulator .virtual-cabinet__eyebrow {
   font-size: 9px;
@@ -1453,7 +1487,10 @@ body:has(#walkin-basket[open]) {
   margin: 0 0 6px;
 }
 .fb-cart-heading h2 {
-  font: 400 30px 'Lora', Georgia, serif;
+  font:
+    400 30px 'Lora',
+    Georgia,
+    serif;
   margin: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
