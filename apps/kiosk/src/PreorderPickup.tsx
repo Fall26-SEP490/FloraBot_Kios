@@ -168,9 +168,6 @@ export default function PreorderPickup({ device, onHome }: { device: Device; onH
         {stage === 'entry' && (
           <section className="pickup-console">
             <h2>{tr('Nhập mã nhận hoa', 'Enter your pickup code')}</h2>
-            <p id="pickup-code-help">
-              {tr('Dùng 8 chữ số trong email nhận hoa.', 'Use the 8 digits in your pickup email.')}
-            </p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -185,10 +182,13 @@ export default function PreorderPickup({ device, onHome }: { device: Device; onH
               }}
             >
               <label className="pickup-code-field">
+                <span id="pickup-code-length" hidden>
+                  {tr('8 chữ số', '8 digits')}
+                </span>
                 <input
                   aria-label={tr('OTP nhận hoa', 'Pickup code')}
-                  aria-describedby="pickup-code-help"
-                  type="password"
+                  aria-describedby="pickup-code-length"
+                  type="text"
                   inputMode="none"
                   autoComplete="off"
                   maxLength={8}
@@ -199,7 +199,7 @@ export default function PreorderPickup({ device, onHome }: { device: Device; onH
                 <span className="pickup-digits" aria-hidden="true">
                   {Array.from({ length: 8 }, (_, index) => (
                     <span key={index} data-next={index === code.length}>
-                      {index < code.length ? '●' : '–'}
+                      {code[index] ?? '–'}
                     </span>
                   ))}
                 </span>
@@ -241,12 +241,6 @@ export default function PreorderPickup({ device, onHome }: { device: Device; onH
                 {tr('Tiếp tục', 'Continue')} <ArrowRight size={19} aria-hidden="true" />
               </Button>
             </form>
-            <p className="pickup-email-help">
-              {tr(
-                'Chưa thấy mã? Kiểm tra thư rác hoặc liên hệ shop.',
-                'Missing your code? Check spam or contact the shop.',
-              )}
-            </p>
           </section>
         )}
         {(stage === 'review' || stage === 'sending') && (

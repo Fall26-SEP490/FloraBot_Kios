@@ -133,6 +133,7 @@ for (const [width, height] of [
     await page.goto('/');
     await page.getByRole('button', { name: /Nhận đơn đặt trước/ }).click();
     await expect(page.getByLabel('OTP nhận hoa', { exact: true })).toBeVisible();
+    await expect(page.getByText(/Dùng 8 chữ số trong email|Chưa thấy mã/)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -149,13 +150,17 @@ for (const [width, height] of [
       expect(height - panel!.y - panel!.height).toBeLessThan(130);
       expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
     }
+    const cells = page.locator('.pickup-digits > span');
     for (const digit of '01234567') {
       await page.getByRole('button', { name: digit, exact: true }).click();
     }
     await expect(page.getByLabel('OTP nhận hoa', { exact: true })).toHaveValue('01234567');
+    await expect(cells).toHaveText([...'01234567']);
     await expect(next).toBeEnabled();
+    await page.screenshot({ path: `artifacts/preorder-email-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Xóa một số' }).click();
+    await expect(cells).toHaveText([...'0123456–']);
     await expect(next).toBeDisabled();
     await page.getByRole('button', { name: 'Xóa hết' }).click();
-    await page.screenshot({ path: `artifacts/preorder-email-${width}.png`, fullPage: true });
+    await expect(cells).toHaveText(Array(8).fill('–'));
   });
