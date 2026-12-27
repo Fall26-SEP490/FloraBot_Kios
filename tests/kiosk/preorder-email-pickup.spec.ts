@@ -57,7 +57,7 @@ test('Email code opens only after confirmation, follows real status and clears o
   const storage = await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }));
   expect(storage).not.toContain('private-watch-token');
   expect(storage).not.toContain('12345678');
-  await page.getByRole('button', { name: 'Trang chủ', exact: true }).click();
+  // The kiosk returns Home automatically after successful pickup.
   await page.getByRole('button', { name: /Nhận đơn đặt trước/ }).click();
   await expect(page.getByLabel('OTP nhận hoa', { exact: true })).toHaveValue('');
 });

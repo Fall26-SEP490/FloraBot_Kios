@@ -67,7 +67,7 @@ for (const width of [390, 1024]) {
     ).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Xem phụ kiện tại tủ' })).toHaveCount(0);
     await page.getByRole('checkbox').check();
-    await page.getByRole('button', { name: /^Mở giỏ hoa/ }).click();
+    await page.getByRole('button', { name: 'Thanh toán, 1 bó' }).click();
     const buy = page.getByRole('button', { name: 'Giữ hoa và thanh toán' });
     await expect(buy).toBeEnabled();
     expect(
@@ -100,7 +100,7 @@ test('Empty bouquet catalogue cannot become an accessory-only checkout', async (
   await page.goto('/');
   await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
   await expect(page.getByText('Tủ chưa có hoa sẵn sàng. Bạn ghé lại sau nhé.')).toBeVisible();
-  await page.getByRole('button', { name: /^Mở giỏ hoa/ }).click();
+  await page.getByRole('button', { name: 'Thanh toán, 0 bó' }).click();
   await expect(page.getByRole('button', { name: 'Giữ hoa và thanh toán' })).toBeDisabled();
   await expect(page.getByRole('spinbutton')).toHaveCount(0);
   expect(posts).toBe(0);
@@ -117,7 +117,7 @@ test('Legacy accessory API failure never blocks bouquet selection or causes hidd
   await page.goto('/');
   await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
   await page.getByRole('checkbox').check();
-  await page.getByRole('button', { name: /^Mở giỏ hoa/ }).click();
+  await page.getByRole('button', { name: 'Thanh toán, 1 bó' }).click();
   await expect(page.getByRole('button', { name: 'Giữ hoa và thanh toán' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Tải lại phụ kiện' })).toHaveCount(0);
   expect(accessoryReads).toBe(0);

@@ -94,3 +94,23 @@ export async function request<T>(
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
+
+export async function readCatalog<T>(
+  device: Device,
+  path: '/catalog/items' | '/catalog/accessories',
+): Promise<T[]> {
+  const items: T[] = [];
+  for (let page = 1; page <= 1000; page++) {
+    const result = await request<T[] | { items: T[]; hasMore: boolean }>(
+      device,
+      page === 1 ? path : `${path}?page=${page}`,
+    );
+    if (Array.isArray(result)) return result;
+    if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean') {
+      throw new ApiError(502, 'Danh sách tại tủ không hợp lệ. Vui lòng tải lại.');
+    }
+    items.push(...result.items);
+    if (!result.hasMore) return items;
+  }
+  throw new ApiError(502, 'Chưa tải hết danh sách tại tủ. Vui lòng tải lại.');
+}

@@ -21,6 +21,7 @@ import {
   ApiError,
   mapSetupError,
   queryClient,
+  readCatalog,
   request,
   type Checkout,
   type CustomerSession,
@@ -324,7 +325,7 @@ function Shopping({
   }, [onReset]);
   const catalog = useQuery({
     queryKey: ['catalog', device.id],
-    queryFn: () => request<TaggedKioskFlower[]>(device, '/catalog/items'),
+    queryFn: () => readCatalog<TaggedKioskFlower>(device, '/catalog/items'),
     enabled: !checkoutId && online,
     refetchInterval: 15000,
   });
@@ -344,7 +345,7 @@ function Shopping({
   const accessories = useQuery({
     queryKey: ['accessories', device.id],
     queryFn: () =>
-      request<components['schemas']['KioskAccessoryResponse'][]>(device, '/catalog/accessories'),
+      readCatalog<components['schemas']['KioskAccessoryResponse']>(device, '/catalog/accessories'),
     enabled: accessoriesOpen && !checkoutId && online,
     refetchInterval: 15000,
   });

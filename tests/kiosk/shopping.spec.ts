@@ -28,6 +28,29 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('Walk-in can add a flower from the second catalog page to the cart', async ({ page }) => {
+  await page.route(/\/catalog\/items(?:\?.*)?$/, (route) => {
+    const number = Number(new URL(route.request().url()).searchParams.get('page') ?? '1');
+    const item = {
+      bouquetId: number === 1 ? '50000000-0000-0000-0000-000000000002' : bouquet,
+      name: number === 1 ? 'Bó cúc' : 'Bó hồng trang hai',
+      price: 350000,
+      slotCode: number === 1 ? 'A01' : 'A02',
+      shopName: 'Tiệm Hoa Nhỏ',
+    };
+    return route.fulfill({
+      json: { items: [item], page: number, pageSize: 25, hasMore: number === 1 },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Mua hoa tại chỗ', exact: true }).click();
+  await expect(page.locator('.flowers li').filter({ hasText: 'Bó cúc' })).toBeVisible();
+  const secondPageFlower = page.locator('.flowers li').filter({ hasText: 'Bó hồng trang hai' });
+  await secondPageFlower.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Thanh toán, 1 bó' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Bó hồng trang hai');
+});
+
 for (const width of [390, 1024])
   test(`Guest purchase and receipt at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
